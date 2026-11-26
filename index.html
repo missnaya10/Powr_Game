@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>POWR HORROR MANSION | قصر باور للرعب</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+  body, html { width: 100%; height: 100%; background: #040305; color: #fff; overflow: hidden; }
+
+  #rotateNotice {
+    display: none; position: fixed; inset: 0; background: #050305; z-index: 100;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  #rotateNotice .ico { font-size: 3rem; margin-bottom: 10px; }
+  @media screen and (orientation: portrait) { #rotateNotice { display: flex; } }
+
+  #selectScreen {
+    position: fixed; inset: 0; background: radial-gradient(circle at top, #2c060a 0%, #040305 85%);
+    display: flex; flex-direction: column; z-index: 30; padding: 10px 16px;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,40,40,0.28); padding-bottom: 6px; margin-bottom: 8px; }
+  .top-bar h1 { font-size: 1.18rem; color: #ff2a2a; letter-spacing: 1px; text-shadow: 0 0 12px rgba(255,0,0,0.45); }
+  .top-bar span { font-size: 0.75rem; color: #e5e7eb; }
+
+  #charGrid {
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+  .char-card {
+    background: rgba(16, 8, 10, 0.92); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 6px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .char-card:active { border-color: #ff2a2a; background: rgba(80, 10, 16, 0.92); }
+  .char-card canvas { width: 54px; height: 54px; border-radius: 50%; margin-bottom: 4px; border: 1px solid rgba(255,255,255,0.25); }
+  .char-name { font-size: 0.7rem; font-weight: bold; }
+  .char-tag { font-size: 0.62rem; color: #ff6b6b; }
+
+  #gameContainer { position: fixed; inset: 0; display: none; background: #000; }
+  #threeCanvas { width: 100%; height: 100%; display: block; }
+
+  #redDangerVignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0;
+    background: radial-gradient(circle at center, rgba(255,0,0,0) 42%, rgba(185,0,0,0.52) 100%);
+    transition: opacity 0.18s ease;
+  }
+
+  #hud {
+    position: fixed; top: 8px; left: 12px; right: 12px; display: flex; justify-content: space-between;
+    align-items: flex-start; pointer-events: none; z-index: 8; gap: 10px;
+  }
+  .hud-box {
+    background: rgba(8, 5, 7, 0.66); border: 1px solid rgba(255,60,60,0.28);
+    border-radius: 10px; padding: 6px 10px; backdrop-filter: blur(3px);
+  }
+  #hudPlace { font-size: 0.74rem; font-weight: bold; color: #f3f4f6; }
+  #hudMeta { font-size: 0.67rem; color: #fca5a5; margin-top: 2px; }
+  #hudTrapStatus { font-size: 0.72rem; font-weight: bold; color: #4ade80; text-align: left; }
+
+  .bars { display: flex; gap: 10px; margin-top: 4px; }
+  .bar-box { width: 76px; font-size: 0.62rem; color: #eee; }
+  .bar-bg { width: 100%; height: 5px; background: rgba(255,255,255,0.16); border-radius: 4px; overflow: hidden; margin-top: 2px; }
+  #stamBar { height: 100%; width: 100%; background: #ef4444; }
+  #batBar { height: 100%; width: 100%; background: #facc15; }
+
+  #toast {
+    position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(10, 4, 6, 0.88); border: 1px solid rgba(255,70,70,0.55);
+    color: #fff; padding: 7px 15px; border-radius: 16px; font-size: 0.76rem;
+    display: none; z-index: 9; pointer-events: none; max-width: 84%; text-align: center;
+  }
+
+  #handCue {
+    position: fixed; bottom: 82px; right: 18px;
+    background: rgba(239, 68, 68, 0.94); color: #fff;
+    font-size: 0.72rem; font-weight: bold; padding: 4px 10px; border-radius: 12px;
+    display: none; z-index: 11; pointer-events: none;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
+  }
+
+  #hideCurtain {
+    position: fixed; inset: 0; display: none; z-index: 6; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,0.94) 0px, rgba(0,0,0,0.94) 28px, rgba(35,4,8,0.42) 28px, rgba(35,4,8,0.42) 38px);
+  }
+
+  #jumpscareScreen {
+    position: fixed; inset: 0; background: rgba(24,0,2,0.96); display: none;
+    align-items: center; justify-content: center; z-index: 25; pointer-events: none;
+  }
+  #jumpscareCanvas { width: 290px; height: 290px; }
+
+  #cipherModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+    align-items: center; justify-content: center; z-index: 22; padding: 14px;
+  }
+  .cipher-card {
+    background: #efe2c6; color: #1f140c; border: 2px solid #7f1d1d; border-radius: 12px;
+    padding: 16px 20px; max-width: 450px; width: 100%; text-align: center;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.85);
+  }
+  .cipher-card h3 { font-size: 0.96rem; color: #7f1d1d; margin-bottom: 8px; }
+  .cipher-code {
+    background: #dfd0b0; border: 1px dashed #7f1d1d; border-radius: 8px;
+    padding: 10px; font-size: 0.95rem; font-weight: bold; letter-spacing: 1px;
+    color: #111827; margin-bottom: 8px; word-break: break-word;
+  }
+  .cipher-hint { font-size: 0.74rem; color: #3b1409; margin-bottom: 12px; line-height: 1.5; }
+  .cipher-btn {
+    background: #3b0b0e; border: 1px solid #991b1b; color: #fef2f2;
+    padding: 7px 18px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer;
+  }
+
+  #rescueModal {
+    position: fixed; inset: 0; background: rgba(8,2,4,0.92); display: none;
+    align-items: center; justify-content: center; z-index: 24; padding: 14px;
+  }
+  .rescue-card {
+    background: #170709; border: 1.5px solid rgba(255,80,80,0.65); border-radius: 14px;
+    padding: 14px 18px; max-width: 480px; width: 100%; display: flex; align-items: center; gap: 14px;
+  }
+  #rescueCanvas { width: 92px; height: 92px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3); flex-shrink: 0; }
+  .rescue-info { flex: 1; }
+  #rescueClock { font-size: 0.96rem; font-weight: bold; color: #f87171; }
+  #rescuePace { font-size: 0.72rem; color: #4ade80; margin-top: 2px; }
+  .prog-track { width: 100%; height: 10px; background: rgba(255,255,255,0.16); border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  #rescueBar { width: 0%; height: 100%; background: #4ade80; }
+  #untieAction {
+    width: 100%; padding: 9px; border-radius: 9px; border: 1.5px solid #fff;
+    background: rgba(255,255,255,0.14); color: #fff; font-weight: bold; font-size: 0.84rem; cursor: pointer;
+  }
+
+  #lookArea { position: fixed; top: 0; right: 0; width: 58%; height: 100%; z-index: 3; }
+  #joyArea {
+    position: fixed; bottom: 18px; left: 22px; width: 104px; height: 104px;
+    border-radius: 50%; background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.35); z-index: 10; touch-action: none;
+  }
+  #joyKnob {
+    position: absolute; top: 50%; left: 50%; width: 38px; height: 38px;
+    border-radius: 50%; background: rgba(255,255,255,0.35);
+    border: 1px solid #fff; transform: translate(-50%, -50%); pointer-events: none;
+  }
+  #btnRow { position: fixed; bottom: 16px; right: 18px; display: flex; gap: 10px; z-index: 10; }
+  .w-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.58);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none;
+    transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .w-btn.active { background: rgba(255,255,255,0.28); box-shadow: 0 0 12px rgba(255,255,255,0.45); }
+  .w-btn.interact-ready {
+    background: rgba(239, 68, 68, 0.42);
+    border-color: #fca5a5;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.9);
+    transform: scale(1.08);
+  }
+  .w-btn svg { width: 27px; height: 27px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #endScreen {
+    position: fixed; inset: 0; background: rgba(5,2,4,0.96); display: none;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; z-index: 40;
+  }
+  #endTitle { font-size: 1.45rem; margin-bottom: 6px; }
+  #endMsg { font-size: 0.85rem; color: #ddd; max-width: 420px; margin-bottom: 12px; }
+  #restartGameBtn { padding: 9px 24px; border-radius: 8px; border: 1px solid #fff; background: #991b1b; color: #fff; font-weight: bold; cursor: pointer; }
+</style>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+
+<div id="rotateNotice">
+  <div class="ico">↻ 📱</div>
+  <h2>أدر هاتفك بالعرض للعب</h2>
+  <p>الوضع الأفقي ضروري لاستكشاف قصر POWR وغرفه ودرجه بوضوح.</p>
+</div>
+
+<div id="selectScreen">
+  <div class="top-bar">
+    <h1>POWR HORROR MANSION</h1>
+    <span>اختر الشخص المفقود وادخل القصر وفك الشفرات</span>
+  </div>
+  <div id="charGrid"></div>
+</div>
+
+<div id="gameContainer">
+  <canvas id="threeCanvas"></canvas>
+  <div id="redDangerVignette"></div>
+  <div id="hideCurtain"></div>
+
+  <div id="hud">
+    <div class="hud-box">
+      <div id="hudPlace">الحديقة الخارجية • البهو</div>
+      <div id="hudMeta">الأوراق: 0 / 3 • المفاتيح: 0 / 2</div>
+      <div class="bars">
+        <div class="bar-box">اللياقة<div class="bar-bg"><div id="stamBar"></div></div></div>
+        <div class="bar-box">الكشاف<div class="bar-bg"><div id="batBar"></div></div></div>
+      </div>
+    </div>
+    <div class="hud-box">
+      <div id="hudTrapStatus">الحركة: حرة</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="handCue">✋ اضغط اليد</div>
+  <div id="lookArea"></div>
+  <div id="joyArea"><div id="joyKnob"></div></div>
+
+  <div id="btnRow">
+    <button class="w-btn" id="btnRun" title="ركض">
+      <svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 4 2 2-5-5-3-4 4"/><path d="M15 7l4 2-2 4"/></svg>
+    </button>
+    <button class="w-btn" id="btnHide" title="اختباء">
+      <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    </button>
+    <button class="w-btn active" id="btnFlash" title="الكشاف">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+    </button>
+    <button class="w-btn" id="btnHand" title="يد التفاعل">
+      <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="jumpscareScreen"><canvas id="jumpscareCanvas" width="290" height="290"></canvas></div>
+
+<div id="cipherModal">
+  <div class="cipher-card">
+    <h3 id="cipherTitle">ورقة شفرة</h3>
+    <div class="cipher-code" id="cipherText"></div>
+    <div class="cipher-hint" id="cipherHint"></div>
+    <button class="cipher-btn" id="closeCipherBtn">إغلاق الورقة والبحث</button>
+  </div>
+</div>
+
+<div id="rescueModal">
+  <div class="rescue-card">
+    <canvas id="rescueCanvas" width="120" height="120"></canvas>
+    <div class="rescue-info">
+      <div id="rescueClock">الوقت: 60 ثانية</div>
+      <div id="rescuePace">الفك بطيء في البداية... يصبح أسرع عند 20 ثانية</div>
+      <div class="prog-track"><div id="rescueBar"></div></div>
+      <button id="untieAction">اضغط لفك اليدين والقدمين</button>
+    </div>
+  </div>
+</div>
+
+<div id="endScreen">
+  <h2 id="endTitle"></h2>
+  <p id="endMsg"></p>
+  <button id="restartGameBtn" onclick="location.reload()">العب مرة أخرى</button>
+</div>
+
+<script>
+const CHARACTERS = [
+  { id: 'SXB', name: 'شونق بونق', tag: 'SXB', skin: '#e0ac8b', outfit: '#f5f5f5' },
+  { id: 'MSK', name: 'موسكو', tag: 'MSK', skin: '#dca684', outfit: '#1b263b' },
+  { id: 'Azm', name: 'ازم', tag: 'Azm', skin: '#d59d7a', outfit: '#3a3a3e' },
+  { id: 'AS7', name: 'ابو سويحل', tag: 'AS7', skin: '#d89f7c', outfit: '#f26419' },
+  { id: 'hunter', name: 'ابراهيم هنتر', tag: 'hunter', skin: '#dda786', outfit: '#dfd3c3' },
+  { id: 'Ibra', name: 'ابراهيم', tag: 'Ibra', skin: '#d79e7a', outfit: '#ebe3d5' },
+  { id: 'FRL', name: 'فيرفول', tag: 'FRL', skin: '#e2b091', outfit: '#f8f9fa' },
+  { id: 'B7', name: 'ابو نوح', tag: 'B7', skin: '#dfb092', outfit: '#16697a' },
+  { id: 'FRS', name: 'فارس', tag: 'FRS', skin: '#d49a76', outfit: '#18181b' },
+  { id: 'Khalid', name: 'خالد الباعود', tag: 'Khalid', skin: '#e1af90', outfit: '#ffffff' },
+  { id: 'RR', name: 'راكان', tag: 'RR', skin: '#dca584', outfit: '#212529' },
+  { id: 'GOAT', name: 'ريان القوت', tag: 'GOAT', skin: '#dba482', outfit: '#141414' },
+  { id: 'Mj', name: 'مجرم قيمز', tag: 'Mj', skin: '#d69c78', outfit: '#f1f3f5' },
+  { id: 'KLO25', name: 'خلودي 25', tag: 'KLO25', skin: '#dc9f7b', outfit: '#495057' },
+  { id: 'F16', name: 'ابو عابد', tag: 'F16', skin: '#dfa987', outfit: '#18181a' },
+  { id: 'Gr', name: 'جلوري', tag: 'Gr', skin: '#d89d79', outfit: '#e3d5ca' },
+  { id: 'rob', name: 'روب', tag: 'rob', skin: '#d19570', outfit: '#4a4e54' },
+  { id: 'vrs', name: 'فايروس', tag: 'vrs', skin: '#e0ab8a', outfit: '#f26419' },
+  { id: '999', name: 'دحومي', tag: '999', skin: '#d49975', outfit: '#1a1a1d' },
+  { id: 'x3carry', name: 'كيري', tag: 'x3carry', skin: '#dda786', outfit: '#1d4ed8' },
+  { id: '3z', name: 'كمستكا', tag: '3z', skin: '#d69b78', outfit: '#161618' },
+  { id: 'Jaser', name: 'جاسر', tag: 'Jaser', skin: '#dba381', outfit: '#5c636a' }
+];
+
+function drawCharFace(cvs, char) {
+  const c = cvs.getContext('2d'), w = cvs.width, h = cvs.height;
+  c.clearRect(0, 0, w, h);
+
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#2a060b');
+  bg.addColorStop(1, '#070406');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, w, h);
+
+  const id = char.id;
+  const cx = w * 0.5;
+  const headY = h * 0.43;
+  const headR = Math.min(w, h) * 0.175;
+
+  // 1. الملابس والكتف والياقات حسب كل شخصية
+  c.save();
+  if (id === 'Khalid') {
+    c.fillStyle = '#f8fafc';
+    c.beginPath(); c.roundRect(w*0.2, h*0.64, w*0.6, h*0.36, 10); c.fill();
+    c.fillStyle = '#cbd5e1'; c.fillRect(cx - headR*0.68, h*0.74, 2.5, 11); // قلم فضي
+  } else if (id === 'Azm') {
+    c.fillStyle = '#374151';
+    c.beginPath(); c.roundRect(w*0.2, h*0.64, w*0.6, h*0.36, 10); c.fill();
+    c.fillStyle = '#f59e0b'; c.fillRect(cx - headR*0.68, h*0.74, 2.5, 11); // قلم ذهبي
+  } else if (id === 'KLO25') {
+    c.fillStyle = '#334155';
+    c.beginPath(); c.roundRect(w*0.2, h*0.65, w*0.6, h*0.35, 10); c.fill();
+  } else if (id === 'SXB') {
+    // تيشيرت أبيض بطبعة أيدٍ زرقاء وفوقه كارديجان أسود بورود بيضاء وزرقاء
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.roundRect(w*0.22, h*0.65, w*0.56, h*0.35, 10); c.fill();
+    c.fillStyle = '#2563eb';
+    c.beginPath(); c.arc(cx - 5, h*0.79, 3, 0, Math.PI*2); c.arc(cx + 5, h*0.82, 3, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#111317';
+    c.fillRect(w*0.18, h*0.65, w*0.16, h*0.35);
+    c.fillRect(w*0.66, h*0.65, w*0.16, h*0.35);
+    c.fillStyle = '#eff6ff';
+    c.beginPath(); c.arc(w*0.25, h*0.75, 2.2, 0, Math.PI*2); c.arc(w*0.74, h*0.82, 2.2, 0, Math.PI*2); c.fill();
+  } else if (id === 'MSK') {
+    // هودي كحلي مع جاكيت بيسبول أسود بأكمام جلدية
+    c.fillStyle = '#1e3a8a';
+    c.beginPath(); c.roundRect(w*0.22, h*0.65, w*0.56, h*0.35, 10); c.fill();
+    c.fillStyle = '#111215';
+    c.fillRect(w*0.18, h*0.65, w*0.15, h*0.35);
+    c.fillRect(w*0.67, h*0.65, w*0.15, h*0.35);
+  } else if (id === 'AS7' || id === 'vrs') {
+    // زي برتقالي فوق تيشيرت أسود مع مايك صغير
+    c.fillStyle = '#0f172a';
+    c.beginPath(); c.roundRect(w*0.24, h*0.65, w*0.52, h*0.35, 8); c.fill();
+    c.fillStyle = '#ea580c';
+    c.fillRect(w*0.18, h*0.65, w*0.15, h*0.35);
+    c.fillRect(w*0.67, h*0.65, w*0.15, h*0.35);
+    if (id === 'vrs') {
+      c.fillStyle = '#1e3a8a';
+      c.fillRect(w*0.26, h*0.64, w*0.48, 6); // لفحة كحلية
+    }
+    c.fillStyle = '#18181b';
+    c.beginPath(); c.arc(cx + 10, h*0.74, 2.8, 0, Math.PI*2); c.fill();
+  } else if (id === 'hunter') {
+    // هودي بيج فاتح مع وشاح جملي طويل
+    c.fillStyle = '#e7d8c1';
+    c.beginPath(); c.roundRect(w*0.18, h*0.64, w*0.64, h*0.36, 12); c.fill();
+    c.fillStyle = '#b47b44';
+    c.fillRect(w*0.25, h*0.64, w*0.5, 7);
+    c.fillRect(w*0.32, h*0.68, 7, h*0.32);
+  } else if (id === 'Ibra') {
+    c.fillStyle = '#eadbc4';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+  } else if (id === 'FRL') {
+    // تيشيرت أبيض واسع عليه شعار أسود كبير وخطوط حمراء
+    c.fillStyle = '#f8fafc';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#111827'; c.fillRect(cx - 10, h*0.73, 20, 12);
+    c.strokeStyle = '#ef4444'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - 12, h*0.88); c.lineTo(cx + 12, h*0.88); c.stroke();
+  } else if (id === 'B7') {
+    // هودي أزرق مخضر Teal مع مايك صغير
+    c.fillStyle = '#0f766e';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#18181b';
+    c.beginPath(); c.arc(cx + 11, h*0.74, 2.6, 0, Math.PI*2); c.fill();
+  } else if (id === 'FRS') {
+    // تيشيرت أسود ووشاح بنفسجي وأصفر
+    c.fillStyle = '#141418';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#7e22ce'; c.fillRect(w*0.25, h*0.64, w*0.5, 5);
+    c.fillStyle = '#eab308'; c.fillRect(w*0.25, h*0.69, w*0.5, 4);
+  } else if (id === 'RR') {
+    // هودي أسود واسع Essentials
+    c.fillStyle = '#141417';
+    c.beginPath(); c.roundRect(w*0.16, h*0.64, w*0.68, h*0.36, 12); c.fill();
+    c.fillStyle = '#e5e7eb'; c.font = 'bold 6.5px sans-serif'; c.textAlign = 'center';
+    c.fillText('ESSENTIALS', cx, h*0.85);
+  } else if (id === 'GOAT') {
+    // تيشيرت أسود واسع مع بطاقة تعريف معلّقة
+    c.fillStyle = '#141417';
+    c.beginPath(); c.roundRect(w*0.16, h*0.65, w*0.68, h*0.35, 10); c.fill();
+    c.strokeStyle = '#ef4444'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - 7, h*0.65); c.lineTo(cx, h*0.8); c.lineTo(cx + 7, h*0.65); c.stroke();
+    c.fillStyle = '#ffffff'; c.fillRect(cx - 5, h*0.79, 10, 7);
+  } else if (id === 'Mj') {
+    // تيشيرت أبيض عليه طبعة داكنة وزرقاء + مايك صغير
+    c.fillStyle = '#f8fafc';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#1e3a8a'; c.beginPath(); c.arc(cx, h*0.8, 7, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#18181b'; c.beginPath(); c.arc(cx + 11, h*0.74, 2.6, 0, Math.PI*2); c.fill();
+  } else if (id === 'F16' || id === '3z') {
+    // هودي أسود عليه شعار POWR داخل إطار
+    c.fillStyle = '#121216';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.strokeStyle = id === '3z' ? '#ffffff' : '#ef4444';
+    c.lineWidth = 1.5; c.strokeRect(cx - 12, h*0.73, 24, 10);
+    c.fillStyle = '#ef4444'; c.font = 'bold 6.5px sans-serif'; c.textAlign = 'center';
+    c.fillText('POWR', cx, h*0.805);
+  } else if (id === 'Gr') {
+    // هودي بيج عليه كلمة GLORY
+    c.fillStyle = '#dfd0b8';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#291d14'; c.font = 'bold 7px sans-serif'; c.textAlign = 'center';
+    c.fillText('GLORY', cx, h*0.81);
+  } else if (id === 'rob') {
+    c.fillStyle = '#3f3f46';
+    c.beginPath(); c.roundRect(w*0.16, h*0.65, w*0.68, h*0.35, 10); c.fill();
+  } else if (id === '999') {
+    // جاكيت بيسبول أسود فوق تيشيرت كحلي
+    c.fillStyle = '#1e3a8a';
+    c.beginPath(); c.roundRect(w*0.22, h*0.65, w*0.56, h*0.35, 10); c.fill();
+    c.fillStyle = '#111215';
+    c.fillRect(w*0.18, h*0.65, w*0.16, h*0.35);
+    c.fillRect(w*0.66, h*0.65, w*0.16, h*0.35);
+  } else if (id === 'x3carry') {
+    // هودي أزرق زاهٍ عليه شعار أبيض صغير
+    c.fillStyle = '#2563eb';
+    c.beginPath(); c.roundRect(w*0.18, h*0.65, w*0.64, h*0.35, 10); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, h*0.79, 4, 0, Math.PI*2); c.fill();
+  } else if (id === 'Jaser') {
+    // سماعة رأس بيضاء حول الرقبة وجاكيت شتوي منفوخ رمادي غامق فوق هودي أسود
+    c.fillStyle = '#111215';
+    c.beginPath(); c.roundRect(w*0.22, h*0.65, w*0.56, h*0.35, 10); c.fill();
+    c.fillStyle = '#4b5563';
+    c.fillRect(w*0.18, h*0.65, w*0.16, h*0.35);
+    c.fillRect(w*0.66, h*0.65, w*0.16, h*0.35);
+    c.strokeStyle = '#f8fafc'; c.lineWidth = 3.5;
+    c.beginPath(); c.arc(cx, h*0.66, headR*1.15, 0.2, Math.PI - 0.2); c.stroke();
+  }
+  c.restore();
+
+  // 2. الرقبة والوجه
+  c.fillStyle = char.skin;
+  c.fillRect(cx - 4.5, headY + headR*0.75, 9, 8);
+  c.beginPath(); c.ellipse(cx, headY, headR*0.88, headR, 0, 0, Math.PI*2); c.fill();
+
+  // 3. الشعر حسب الشخصية
+  c.fillStyle = '#121215';
+  if (id === 'rob') {
+    // أصلع بالكامل مع لمعة خفيفة
+    c.fillStyle = 'rgba(255,255,255,0.2)';
+    c.beginPath(); c.arc(cx - 4, headY - headR*0.45, 3, 0, Math.PI*2); c.fill();
+  } else if (id === 'SXB') {
+    c.beginPath(); c.ellipse(cx, headY - headR*0.68, headR*0.98, headR*0.58, 0, Math.PI, Math.PI*2); c.fill();
+  } else if (id === 'MSK' || id === 'Mj') {
+    for (let a = Math.PI; a <= Math.PI*2; a += 0.35) {
+      c.beginPath();
+      c.arc(cx + Math.cos(a)*headR*0.88, headY + Math.sin(a)*headR*0.88, id === 'MSK' ? 5 : 3.5, 0, Math.PI*2);
+      c.fill();
+    }
+  } else if (id === 'F16') {
+    c.beginPath();
+    c.moveTo(cx - headR*0.9, headY - headR*0.2);
+    c.quadraticCurveTo(cx - headR*0.4, headY - headR*1.45, cx + headR*0.2, headY - headR*1.25);
+    c.quadraticCurveTo(cx + headR*0.9, headY - headR*1.1, cx + headR*0.9, headY - headR*0.2);
+    c.fill();
+  } else if (id === 'vrs') {
+    c.beginPath(); c.ellipse(cx + 3, headY - headR*0.62, headR*1.02, headR*0.52, -0.2, Math.PI, Math.PI*2); c.fill();
+  } else if (!['hunter', 'Gr', '3z', 'KLO25'].includes(id)) {
+    c.beginPath(); c.arc(cx, headY - headR*0.18, headR*0.94, Math.PI*1.05, Math.PI*1.95); c.fill();
+  }
+
+  // شيب خفيف لـ ازم وخلودي 25
+  if (id === 'Azm' || id === 'KLO25') {
+    c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(cx - 5, headY - headR*0.75); c.lineTo(cx + 6, headY - headR*0.75); c.stroke();
+  }
+
+  // 4. اللحية والشارب
+  c.fillStyle = id === 'KLO25' ? '#475569' : '#151518';
+  if (['SXB', 'hunter', 'Ibra', 'FRL', 'GOAT'].includes(id)) {
+    c.beginPath(); c.arc(cx, headY + headR*0.25, headR*0.78, 0.15, Math.PI - 0.15); c.fill();
+    c.fillRect(cx - headR*0.45, headY + headR*0.18, headR*0.9, 3);
+  } else if (['Azm', 'AS7', 'B7', 'FRS', 'Khalid', 'RR', 'Mj', 'KLO25', 'F16', 'Gr', 'rob', 'vrs', '999', 'x3carry', '3z', 'Jaser'].includes(id)) {
+    c.fillRect(cx - headR*0.4, headY + headR*0.18, headR*0.8, 2.5);
+    c.beginPath(); c.arc(cx, headY + headR*0.35, headR*0.52, 0.3, Math.PI - 0.3); c.fill();
+  } else if (id === 'MSK') {
+    c.fillRect(cx - headR*0.35, headY + headR*0.2, headR*0.7, 2);
+  }
+
+  // 5. العيون والابتسامة
+  c.fillStyle = '#111111';
+  c.beginPath();
+  c.arc(cx - headR*0.35, headY - headR*0.05, 2, 0, Math.PI*2);
+  c.arc(cx + headR*0.35, headY - headR*0.05, 2, 0, Math.PI*2);
+  c.fill();
+
+  c.strokeStyle = '#1f1111'; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(cx, headY + headR*0.12, headR*0.38, 0.15, Math.PI - 0.15); c.stroke();
+
+  // 6. النظارات
+  if (id === 'Azm') {
+    c.strokeStyle = '#9ca3af'; c.lineWidth = 1.3;
+    c.strokeRect(cx - headR*0.62, headY - headR*0.22, headR*0.48, headR*0.32);
+    c.strokeRect(cx + headR*0.14, headY - headR*0.22, headR*0.48, headR*0.32);
+  } else if (id === 'Ibra' || id === 'FRL' || id === '3z') {
+    c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(cx - headR*0.36, headY - headR*0.06, headR*0.24, 0, Math.PI*2);
+    c.arc(cx + headR*0.36, headY - headR*0.06, headR*0.24, 0, Math.PI*2);
+    c.stroke();
+  }
+
+  // 7. القبعات والشماغ
+  if (id === 'hunter') {
+    c.fillStyle = '#e7d8c1';
+    c.beginPath(); c.arc(cx, headY - headR*0.2, headR*0.98, Math.PI*1.02, Math.PI*1.98); c.fill();
+    c.fillStyle = '#111215'; c.fillRect(cx - headR*0.6, headY - headR*1.05, headR*1.2, 5);
+  } else if (id === 'Gr') {
+    c.fillStyle = '#d6c3a5';
+    c.fillRect(cx - headR*1.15, headY - headR*0.85, headR*2.3, 4);
+    c.fillRect(cx - headR*0.65, headY - headR*1.25, headR*1.3, headR*0.42);
+  } else if (id === '3z') {
+    c.fillStyle = '#111215';
+    c.beginPath(); c.arc(cx, headY - headR*0.25, headR*0.95, Math.PI, Math.PI*2); c.fill();
+    c.fillRect(cx - headR*0.3, headY - headR*0.82, headR*1.2, 4);
+  } else if (id === 'KLO25') {
+    c.fillStyle = '#ede2cf';
+    c.beginPath();
+    c.moveTo(cx - headR*1.1, headY - headR*0.85); c.lineTo(cx + headR*1.1, headY - headR*0.85);
+    c.lineTo(cx + headR*1.25, headY + headR*0.65); c.lineTo(cx - headR*1.25, headY + headR*0.65);
+    c.closePath(); c.fill();
+    c.strokeStyle = '#dc2626'; c.lineWidth = 1.3;
+    c.strokeRect(cx - headR*1.02, headY - headR*0.78, headR*2.04, headR*1.32);
+    c.strokeStyle = '#09090b'; c.lineWidth = 4.5;
+    c.beginPath(); c.moveTo(cx - headR*0.95, headY - headR*0.58); c.lineTo(cx + headR*0.95, headY - headR*0.58); c.stroke();
+  }
+
+  // 8. حركات اليدين والإشارات المميزة
+  c.fillStyle = char.skin;
+  if (id === 'SXB' || id === 'FRS') {
+    c.fillRect(w*0.76, h*0.56, 5, 14);
+  } else if (id === 'MSK' || id === 'Mj') {
+    c.fillRect(w*0.75, h*0.52, 11, 5);
+  } else if (id === 'Khalid' || id === 'GOAT' || id === 'x3carry') {
+    c.beginPath(); c.arc(w*0.82, h*0.68, 5, 0, Math.PI*2); c.fill();
+    c.fillRect(w*0.8, h*0.58, 4, 8);
+  } else if (id === '999') {
+    c.beginPath(); c.arc(w*0.18, h*0.68, 4.5, 0, Math.PI*2); c.arc(w*0.82, h*0.68, 4.5, 0, Math.PI*2); c.fill();
+  } else if (id === 'RR') {
+    c.fillStyle = '#e5e7eb'; c.fillRect(w*0.76, h*0.74, 8, 9);
+  } else if (id === 'Jaser') {
+    c.fillStyle = '#38bdf8'; c.fillRect(w*0.16, h*0.72, 6, 11);
+  }
+}
+
+function drawScaryMonsterFace(ctx, cx, cy, r) {
+  ctx.save(); ctx.translate(cx, cy); const s = r / 52; ctx.scale(s, s);
+  ctx.fillStyle = '#070305';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 42, 54, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.fillStyle = '#ff1111'; ctx.shadowColor = '#ff0000'; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.ellipse(-15, -10, 7, 5, -0.2, 0, Math.PI*2);
+  ctx.ellipse(15, -10, 7, 5, 0.2, 0, Math.PI*2); ctx.fill();
+
+  ctx.shadowBlur = 0; ctx.fillStyle = '#190204';
+  ctx.beginPath(); ctx.ellipse(0, 18, 20, 14, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#e5e7eb';
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 5 - 2.5, 8); ctx.lineTo(i * 5 + 2.5, 8); ctx.lineTo(i * 5, 16);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(i * 5 - 2.5, 28); ctx.lineTo(i * 5 + 2.5, 28); ctx.lineTo(i * 5, 21);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function makePowrSignTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = '#120507'; g.fillRect(0, 0, 512, 160);
+  g.strokeStyle = '#dc2626'; g.lineWidth = 8; g.strokeRect(8, 8, 496, 144);
+  g.fillStyle = '#ff2424';
+  g.shadowColor = '#ff0000'; g.shadowBlur = 18;
+  g.font = 'bold 84px sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('POWR', 256, 84);
+  return new THREE.CanvasTexture(c);
+}
+
+let targetPerson = null;
+const charGrid = document.getElementById('charGrid');
+CHARACTERS.forEach(ch => {
+  const card = document.createElement('div');
+  card.className = 'char-card';
+  const cvs = document.createElement('canvas'); cvs.width = 84; cvs.height = 84;
+  drawCharFace(cvs, ch);
+  card.appendChild(cvs);
+  card.innerHTML += `<div class="char-name">${ch.name}</div><div class="char-tag">${ch.tag}</div>`;
+  drawCharFace(card.querySelector('canvas'), ch);
+  card.onclick = () => startSession(ch);
+  charGrid.appendChild(card);
+});
+
+let audioCtx = null;
+function initSound() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+function tone(freq, type, dur, vol = 0.08) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+function makeWoodTexture(repeatX = 7, repeatY = 7, base = '#331d13', plank = '#402518') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 16) {
+    g.fillStyle = y % 32 === 0 ? plank : base;
+    g.fillRect(0, y, 256, 14);
+    g.fillStyle = '#160b06'; g.fillRect(0, y + 14, 256, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeatX, repeatY);
+  return t;
+}
+
+function makeStoneTexture(repeatX = 5, repeatY = 2, base = '#2b2f38', line = '#16181e') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.lineWidth = 2;
+  for (let r = 0; r < 8; r++) {
+    const y = r * 32;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+    const off = (r % 2) * 32;
+    for (let x = off; x < 256; x += 64) {
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeatX, repeatY);
+  return t;
+}
+
+function makeRedCarpetTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#581218'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#9c6b27'; g.lineWidth = 10; g.strokeRect(14, 14, 228, 228);
+  g.fillStyle = 'rgba(15, 12, 12, 0.32)';
+  for (let i = 0; i < 180; i++) g.fillRect((i*43)%256, (i*89)%256, 5, 3);
+  return new THREE.CanvasTexture(c);
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090b12);
+scene.fog = new THREE.FogExp2(0x090b12, 0.017);
+
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 140);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('threeCanvas'), antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+
+const hemiLight = new THREE.HemisphereLight(0x8899b8, 0x380c10, 1.05);
+scene.add(hemiLight);
+
+const redHorrorLight = new THREE.PointLight(0xff1e1e, 3.8, 34);
+redHorrorLight.position.set(0, 3.6, -2);
+scene.add(redHorrorLight);
+
+const dimMoonLight = new THREE.DirectionalLight(0x93a5c6, 0.85);
+dimMoonLight.position.set(8, 18, 12);
+scene.add(dimMoonLight);
+
+const FLASH_INTENSITY = 8.2;
+const flashLight = new THREE.SpotLight(0xfff5dc, FLASH_INTENSITY, 36, Math.PI / 4.2, 0.35, 1.0);
+flashLight.castShadow = true;
+scene.add(flashLight);
+scene.add(flashLight.target);
+
+const texWood = makeWoodTexture(8, 8);
+const texStone = makeStoneTexture(5, 2);
+const texCarpet = makeRedCarpetTexture();
+const texPowr = makePowrSignTexture();
+
+const matGround = new THREE.MeshStandardMaterial({ color: 0x1b241e, roughness: 0.92 });
+const matWoodFloor = new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.62, metalness: 0.08 });
+const matStoneWall = new THREE.MeshStandardMaterial({ map: texStone, roughness: 0.82, metalness: 0.14 });
+const matMoss = new THREE.MeshStandardMaterial({ color: 0x244729, roughness: 0.9 });
+const matRedCarpet = new THREE.MeshStandardMaterial({ map: texCarpet, roughness: 0.9 });
+const matCurtain = new THREE.MeshStandardMaterial({ color: 0x5d1119, roughness: 0.85 });
+const matMoonWindow = new THREE.MeshStandardMaterial({ color: 0xb8c7e0, emissive: 0x475569, emissiveIntensity: 0.9 });
+const matLantern = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 1.3 });
+const matIron = new THREE.MeshStandardMaterial({ color: 0x181a20, roughness: 0.42, metalness: 0.82 });
+const matLeather = new THREE.MeshStandardMaterial({ color: 0x451a14, roughness: 0.72 });
+const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x29150d, roughness: 0.68 });
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xb48327, roughness: 0.38, metalness: 0.75 });
+const matPaper = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.5 });
+
+const worldGroup = new THREE.Group();
+scene.add(worldGroup);
+
+let colliders = [];
+let interactables = [];
+let paperMesh = null;
+let monsterGroup = null, monsterBodyMat = null, monsterFaceMesh = null;
+let captiveGroup = null;
+let rockingChair = null;
+let gateGroup = null;
+
+function addBoxCol(minX, maxX, minZ, maxZ) {
+  colliders.push({ minX, maxX, minZ, maxZ });
+}
+
+function buildTree(x, z, sc = 1.15) {
+  const tg = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28*sc, 0.48*sc, 3.4*sc, 10), matDarkWood);
+  trunk.position.y = 1.7*sc; trunk.castShadow = true; tg.add(trunk);
+  [[0, 3.7, 0, 2.3], [-0.8, 3.1, 0.5, 1.6], [0.8, 3.1, -0.4, 1.6], [0, 4.8, 0, 1.5]].forEach(([ox, oy, oz, rad]) => {
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(rad*sc, 1), matMoss);
+    puff.position.set(ox*sc, oy*sc, oz*sc); puff.castShadow = true; tg.add(puff);
+  });
+  tg.position.set(x, 0, z);
+  worldGroup.add(tg);
+  addBoxCol(x - 0.55*sc, x + 0.55*sc, z - 0.55*sc, z + 0.55*sc);
+}
+
+function buildGardenAndExterior() {
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), matGround);
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; worldGroup.add(ground);
+
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 24), matStoneWall);
+  path.rotation.x = -Math.PI/2; path.position.set(0, 0.015, 2); worldGroup.add(path);
+
+  const fountain = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.85, 14), matStoneWall);
+  fountain.position.set(6.2, 0.42, 4.5); worldGroup.add(fountain);
+  addBoxCol(4.4, 8.0, 2.7, 6.3);
+
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 0.6), matIron);
+  bench.position.set(-7.5, 0.3, 6.5); worldGroup.add(bench);
+  addBoxCol(-8.3, -6.7, 5.9, 7.1);
+
+  [[-4.2, 11.5], [4.2, 11.5], [-4.2, -5.5], [4.2, -5.5]].forEach(([lx, lz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 2.8, 8), matIron);
+    post.position.set(lx, 1.4, lz); worldGroup.add(post);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.45, 0.36), matLantern);
+    lamp.position.set(lx, 2.9, lz); worldGroup.add(lamp);
+    addBoxCol(lx - 0.25, lx + 0.25, lz - 0.25, lz + 0.25);
+  });
+
+  const h = 3.5;
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(15.5, h, 0.65), matStoneWall); fl.position.set(-10.75, h/2, 14); worldGroup.add(fl);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(15.5, h, 0.65), matStoneWall); fr.position.set(10.75, h/2, 14); worldGroup.add(fr);
+  const sl = new THREE.Mesh(new THREE.BoxGeometry(0.65, h, 35), matStoneWall); sl.position.set(-18.5, h/2, -3.5); worldGroup.add(sl);
+  const sr = new THREE.Mesh(new THREE.BoxGeometry(0.65, h, 35), matStoneWall); sr.position.set(18.5, h/2, -3.5); worldGroup.add(sr);
+  const bw = new THREE.Mesh(new THREE.BoxGeometry(37.6, h, 0.65), matStoneWall); bw.position.set(0, h/2, -21); worldGroup.add(bw);
+
+  const wireL = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.14, 0.2), matMoss); wireL.position.set(-10.75, 3.55, 14); worldGroup.add(wireL);
+  const wireR = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.14, 0.2), matMoss); wireR.position.set(10.75, 3.55, 14); worldGroup.add(wireR);
+
+  addBoxCol(-18.5, -3, 13.65, 14.35);
+  addBoxCol(3, 18.5, 13.65, 14.35);
+  addBoxCol(-18.85, -18.15, -21, 14);
+  addBoxCol(18.15, 18.85, -21, 14);
+  addBoxCol(-18.85, 18.85, -21.35, -20.65);
+
+  gateGroup = new THREE.Group();
+  for (let i = -5; i <= 5; i++) {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 6), matIron);
+    bar.position.set(i * 0.5, 1.4, 0); gateGroup.add(bar);
+  }
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.16, 0.18), matIron);
+  topBar.position.set(0, 2.75, 0); gateGroup.add(topBar);
+  gateGroup.position.set(pl.gateOpen ? 5.2 : 0, 0, 14);
+  worldGroup.add(gateGroup);
+  if (!pl.gateOpen) addBoxCol(-3, 3, 13.8, 14.2);
+
+  const lw = new THREE.Mesh(new THREE.BoxGeometry(7.2, 9.2, 10), matStoneWall); lw.position.set(-4.9, 4.6, -13); lw.castShadow = true; worldGroup.add(lw);
+  const rw = new THREE.Mesh(new THREE.BoxGeometry(7.2, 9.2, 10), matStoneWall); rw.position.set(4.9, 4.6, -13); rw.castShadow = true; worldGroup.add(rw);
+  const topW = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.4, 10), matStoneWall); topW.position.set(0, 6.5, -13); worldGroup.add(topW);
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(17, 9.2, 0.6), matStoneWall); backW.position.set(0, 4.6, -18); worldGroup.add(backW);
+
+  addBoxCol(-8.5, -1.3, -18, -8);
+  addBoxCol(1.3, 8.5, -18, -8);
+
+  const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.35), new THREE.MeshBasicMaterial({ map: texPowr }));
+  signMesh.position.set(0, 4.75, -7.92); worldGroup.add(signMesh);
+
+  const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.7, 0.25), matDarkWood);
+  doorMesh.position.set(pl.gateOpen ? 1.5 : 0, 1.85, -8); worldGroup.add(doorMesh);
+  if (!pl.gateOpen) addBoxCol(-1.3, 1.3, -8.3, -7.7);
+
+  [-6.2, -3.5, 3.5, 6.2].forEach(wx => {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.3, 0.2), matMoonWindow);
+    win.position.set(wx, 2.9, -7.9); worldGroup.add(win);
+  });
+
+  buildTree(-13, 9, 1.25); buildTree(13, 9, 1.2);
+  buildTree(-14, -2.5, 1.3); buildTree(14, -2.5, 1.25);
+  buildTree(-12, -15, 1.15); buildTree(12, -15, 1.2);
+
+  interactables.push({
+    label: pl.gateOpen ? 'فتح/إغلاق البوابة' : 'فتح البوابة الحديدية',
+    x: 0, z: 14, r: 4.2,
+    action: () => {
+      pl.gateOpen = !pl.gateOpen;
+      tone(110, 'sawtooth', 0.28, 0.14);
+      rebuildScene();
+      banner(pl.gateOpen ? 'فُتحت البوابة الحديدية بصرير معدني! توجه إلى باب القصر.' : 'أُغلقت البوابة الحديدية.');
+    }
+  });
+
+  if (pl.gateOpen) {
+    interactables.push({
+      label: 'دخول البهو الرئيسي', x: 0, z: -8.2, r: 4.4,
+      action: () => {
+        pl.floor = 1; pl.roomName = 'البهو الرئيسي'; pl.x = 0; pl.z = 9.8; pl.yaw = 0;
+        mon.x = -6; mon.z = 4;
+        tone(160, 'triangle', 0.22, 0.12);
+        rebuildScene();
+        banner('دخلت إلى البهو الرئيسي لقصر POWR.');
+      }
+    });
+  }
+}
+
+function buildFloor(floorNum) {
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), matWoodFloor);
+  floorMesh.rotation.x = -Math.PI/2; floorMesh.receiveShadow = true; worldGroup.add(floorMesh);
+
+  const ceilMesh = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), matDarkWood);
+  ceilMesh.rotation.x = Math.PI/2; ceilMesh.position.y = 4.6; worldGroup.add(ceilMesh);
+
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 12), matRedCarpet);
+  carpet.rotation.x = -Math.PI/2; carpet.position.set(0, 0.015, 4); worldGroup.add(carpet);
+
+  const h = 4.6;
+  const nw = new THREE.Mesh(new THREE.BoxGeometry(28, h, 0.5), matStoneWall); nw.position.set(0, h/2, -14); worldGroup.add(nw);
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(28, h, 0.5), matStoneWall); sw.position.set(0, h/2, 14); worldGroup.add(sw);
+  const ew = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, 28), matStoneWall); ew.position.set(14, h/2, 0); worldGroup.add(ew);
+  const ww = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, 28), matStoneWall); ww.position.set(-14, h/2, 0); worldGroup.add(ww);
+
+  addBoxCol(-14, 14, -14.4, -13.7);
+  addBoxCol(-14, 14, 13.7, 14.4);
+  addBoxCol(13.7, 14.4, -14, 14);
+  addBoxCol(-14.4, -13.7, -14, 14);
+
+  const wWallA = new THREE.Mesh(new THREE.BoxGeometry(9.2, h, 0.4), matStoneWall); wWallA.position.set(-9.4, h/2, 1.2); worldGroup.add(wWallA);
+  addBoxCol(-14, -4.8, 1.0, 1.4);
+
+  const wVert1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 5.6), matStoneWall); wVert1.position.set(-4.8, h/2, -11.2); worldGroup.add(wVert1);
+  addBoxCol(-5.0, -4.6, -14, -8.4);
+
+  const wVert2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 5.6), matStoneWall); wVert2.position.set(-4.8, h/2, -1.6); worldGroup.add(wVert2);
+  addBoxCol(-5.0, -4.6, -4.4, 1.2);
+
+  const eWallA = new THREE.Mesh(new THREE.BoxGeometry(9.2, h, 0.4), matStoneWall); eWallA.position.set(9.4, h/2, 1.2); worldGroup.add(eWallA);
+  addBoxCol(4.8, 14, 1.0, 1.4);
+
+  const eVert1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 5.6), matStoneWall); eVert1.position.set(4.8, h/2, -11.2); worldGroup.add(eVert1);
+  addBoxCol(4.6, 5.0, -14, -8.4);
+
+  const eVert2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, 5.6), matStoneWall); eVert2.position.set(4.8, h/2, -1.6); worldGroup.add(eVert2);
+  addBoxCol(4.6, 5.0, -4.4, 1.2);
+
+  [-9.2, 0, 9.2].forEach(wx => {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.5, 0.14), matMoonWindow);
+    win.position.set(wx, 2.6, -13.72); worldGroup.add(win);
+    const cL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.0, 0.2), matCurtain); cL.position.set(wx - 0.85, 2.35, -13.65); worldGroup.add(cL);
+    const cR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.0, 0.2), matCurtain); cR.position.set(wx + 0.85, 2.35, -13.65); worldGroup.add(cR);
+  });
+
+  for (let s = 0; s < 9; s++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 0.56), matDarkWood);
+    step.position.set(0, 0.12 + s*0.23, -8.0 - s*0.48); step.castShadow = true; worldGroup.add(step);
+  }
+  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 4.2), matBrass);
+  railL.position.set(-1.75, 1.3, -9.9); railL.rotation.x = 0.44; worldGroup.add(railL);
+  const railR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 4.2), matBrass);
+  railR.position.set(1.75, 1.3, -9.9); railR.rotation.x = 0.44; worldGroup.add(railR);
+
+  if (floorNum === 1) {
+    const consoleTbl = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.9, 0.6), matDarkWood);
+    consoleTbl.position.set(-2.6, 0.45, -6.5); worldGroup.add(consoleTbl);
+    addBoxCol(-3.5, -1.7, -6.8, -6.2);
+
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.45, 8), matBrass);
+    candle.position.set(-2.6, 1.12, -6.5); worldGroup.add(candle);
+
+    const clockCase = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.5, 0.45), matDarkWood);
+    clockCase.position.set(2.6, 1.25, -6.5); worldGroup.add(clockCase);
+    addBoxCol(2.25, 2.95, -6.75, -6.25);
+
+    const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 0.95), matLeather);
+    sofa.position.set(-9.5, 0.42, -10.8); worldGroup.add(sofa);
+    addBoxCol(-10.6, -8.4, -11.3, -10.3);
+
+    const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.7, 0.9), matStoneWall);
+    hearth.position.set(-12.8, 0.85, -6.5); worldGroup.add(hearth);
+    addBoxCol(-13.5, -12.0, -7.4, -5.6);
+
+    rockingChair = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.0, 0.85), matDarkWood);
+    rockingChair.position.set(-7.5, 0.5, -5.5); worldGroup.add(rockingChair);
+    addBoxCol(-8.0, -7.0, -6.0, -5.0);
+
+    const diningTbl = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.95, 3.2), matDarkWood);
+    diningTbl.position.set(9.5, 0.47, -8.5); worldGroup.add(diningTbl);
+    addBoxCol(8.4, 10.6, -10.1, -6.9);
+
+    const cabinet1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.8), matDarkWood);
+    cabinet1.position.set(2.5, 1.1, 6.5); worldGroup.add(cabinet1);
+    addBoxCol(1.8, 3.2, 6.1, 6.9);
+
+    interactables.push({
+      label: 'تفتيش الخزانة', x: 2.5, z: 6.5, r: 3.2,
+      action: () => {
+        if (!pl.hasKey1) {
+          pl.hasKey1 = true; syncHud();
+          tone(520, 'triangle', 0.18, 0.12);
+          banner('وجدت مفتاح غرفة الطابق الثاني داخل الخزانة!');
+        } else {
+          banner('لا يوجد شيء آخر هنا.');
+        }
+      }
+    });
+
+    interactables.push({
+      label: 'صعود الدرج للطابق الثاني', x: 0, z: -9.6, r: 4.0,
+      action: () => {
+        pl.floor = 2; pl.roomName = 'الممر الطويل'; pl.x = 0; pl.z = 9.8; pl.yaw = 0;
+        mon.x = 6; mon.z = 4;
+        tone(210, 'sawtooth', 0.22, 0.12);
+        rebuildScene();
+        banner('صعدت الدرج إلى الطابق الثاني مع صرير الخشب.');
+      }
+    });
+  }
+
+  if (floorNum === 2) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.75, 2.6), matLeather);
+    bed.position.set(-9.5, 0.38, -10.5); worldGroup.add(bed);
+    addBoxCol(-10.7, -8.3, -11.8, -9.2);
+
+    const bookshelf = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.8, 2.8), matDarkWood);
+    bookshelf.position.set(11.5, 1.4, -7.5); worldGroup.add(bookshelf);
+    addBoxCol(10.8, 12.2, -8.9, -6.1);
+
+    const cabinet2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.8), matDarkWood);
+    cabinet2.position.set(-2.5, 1.1, 6.5); worldGroup.add(cabinet2);
+    addBoxCol(-3.2, -1.8, 6.1, 6.9);
+
+    interactables.push({
+      label: 'تفتيش الخزانة', x: -2.5, z: 6.5, r: 3.2,
+      action: () => {
+        if (!pl.hasKey2) {
+          pl.hasKey2 = true; syncHud();
+          tone(560, 'triangle', 0.18, 0.12);
+          banner('وجدت مفتاح الطابق الثالث داخل الخزانة!');
+        } else {
+          banner('لا يوجد شيء آخر هنا.');
+        }
+      }
+    });
+
+    interactables.push({
+      label: 'صعود الدرج للطابق الثالث', x: 0, z: -9.6, r: 4.0,
+      action: () => {
+        if (!pl.hasKey2) {
+          tone(130, 'sawtooth', 0.18, 0.12);
+          banner('باب الدرج العلوي مقفل! ابحث عن المفتاح في خزائن الطابق.');
+          return;
+        }
+        pl.floor = 3; pl.roomName = 'العلية وغرفة المفقود'; pl.x = 0; pl.z = 9.8; pl.yaw = 0;
+        mon.x = -6; mon.z = 4;
+        tone(240, 'triangle', 0.22, 0.12);
+        rebuildScene();
+        banner('وصلت إلى الطابق الثالث! ابحث عن المفقود المربوط.');
+      }
+    });
+  }
+
+  if (floorNum === 3) {
+    const atticBox1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), matDarkWood);
+    atticBox1.position.set(-9.5, 0.6, -9.5); worldGroup.add(atticBox1);
+    addBoxCol(-10.3, -8.7, -10.3, -8.7);
+
+    const atticBox2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.6), matDarkWood);
+    atticBox2.position.set(9.5, 0.6, -9.5); worldGroup.add(atticBox2);
+    addBoxCol(8.7, 10.3, -10.3, -8.7);
+
+    captiveGroup = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 0.55), new THREE.MeshStandardMaterial({ color: targetPerson.outfit }));
+    body.position.y = 0.22; captiveGroup.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), new THREE.MeshStandardMaterial({ color: targetPerson.skin }));
+    head.position.set(0.9, 0.26, 0); captiveGroup.add(head);
+    const rope1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.62), matPaper); rope1.position.set(-0.35, 0.24, 0);
+    const rope2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.62), matPaper); rope2.position.set(0.35, 0.24, 0);
+    captiveGroup.add(rope1, rope2);
+    captiveGroup.position.set(0, 0, -9.5);
+    worldGroup.add(captiveGroup);
+
+    interactables.push({
+      label: 'فك قيد المفقود', x: 0, z: -9.5, r: 3.6,
+      action: () => openRescue()
+    });
+  }
+}
+
+const CIPHER_NOTES = {
+  0: {
+    title: 'ورقة شفرة #1',
+    code: 'بـ و ا بـ ة   ـ ا لـ حـ د يـ د',
+    hint: 'فكّي الشفرة لتعرفي أين تتجهين في الحديقة، ثم استخدمي يد التفاعل عند الهدف.'
+  },
+  1: {
+    title: 'ورقة شفرة #2',
+    code: 'خـ ز ا نـ ة   ـ ا لـ مـ فـ تـ ا ح',
+    hint: 'فكّي الشفرة وفتّشي في القصر للوصول إلى المفتاح ثم اصعدي الدرج.'
+  },
+  2: {
+    title: 'ورقة شفرة #3',
+    code: 'ا لـ عـ لـ يـ ة   ـ و ا لـ مـ فـ قـ و د',
+    hint: 'فكّي الشفرة واصعدي للأعلى لإنقاذ المفقود خلال 60 ثانية.'
+  }
+};
+
+function buildPaperNote(x, z, noteIdx) {
+  paperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.82), matPaper);
+  paperMesh.position.set(x, 1.25, z);
+  worldGroup.add(paperMesh);
+
+  interactables.push({
+    label: 'قراءة ورقة الشفرة', x, z, r: 3.5,
+    action: () => {
+      pl.papersRead = Math.max(pl.papersRead, noteIdx + 1);
+      syncHud();
+      const note = CIPHER_NOTES[noteIdx];
+      paused = true;
+      document.getElementById('cipherTitle').textContent = note.title;
+      document.getElementById('cipherText').textContent = note.code;
+      document.getElementById('cipherHint').textContent = note.hint;
+      document.getElementById('closeCipherBtn').onclick = () => {
+        document.getElementById('cipherModal').style.display = 'none';
+        paused = false;
+      };
+      document.getElementById('cipherModal').style.display = 'flex';
+    }
+  });
+}
+
+function buildMonster(x, z) {
+  monsterGroup = new THREE.Group();
+  monsterBodyMat = new THREE.MeshStandardMaterial({ color: 0x090406, roughness: 0.45 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 1.55, 6, 10), monsterBodyMat);
+  torso.position.y = 1.22; torso.castShadow = true; monsterGroup.add(torso);
+
+  const fCvs = document.createElement('canvas'); fCvs.width = 128; fCvs.height = 128;
+  drawScaryMonsterFace(fCvs.getContext('2d'), 64, 64, 52);
+  const fTex = new THREE.CanvasTexture(fCvs);
+  monsterFaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshBasicMaterial({ map: fTex, transparent: true }));
+  monsterFaceMesh.position.set(0, 1.65, 0.47);
+  monsterGroup.add(monsterFaceMesh);
+
+  monsterGroup.position.set(x, 0, z);
+  worldGroup.add(monsterGroup);
+}
+
+let pl = {
+  floor: 0, roomName: 'الحديقة الخارجية', x: 0, z: 17.5, yaw: 0,
+  stamina: 100, battery: 100, flash: true, running: false, hiding: false,
+  gateOpen: false, hasKey1: false, hasKey2: false, papersRead: 0,
+  restraintFactor: 1.0, trapTimer: 0
+};
+let mon = { x: 0, z: 5.5, speed: 0.029, jsCooldown: 0 };
+let runningGame = false, paused = false;
+
+function rebuildScene() {
+  while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+  colliders = []; interactables = []; paperMesh = null; captiveGroup = null; rockingChair = null;
+
+  if (pl.floor === 0) {
+    scene.background = new THREE.Color(0x090b12);
+    scene.fog = new THREE.FogExp2(0x090b12, 0.017);
+    buildGardenAndExterior();
+    if (!pl.gateOpen) buildPaperNote(0, 12.2, 0);
+  } else {
+    scene.background = new THREE.Color(0x160508);
+    scene.fog = new THREE.FogExp2(0x160508, 0.022);
+    buildFloor(pl.floor);
+    if (pl.floor === 1) buildPaperNote(0, 5.2, 1);
+    if (pl.floor === 2) buildPaperNote(0, 5.2, 2);
+  }
+
+  buildMonster(mon.x, mon.z);
+  syncHud();
+}
+
+function startSession(ch) {
+  targetPerson = ch;
+  initSound();
+  tone(120, 'sawtooth', 0.3, 0.14);
+  document.getElementById('selectScreen').style.display = 'none';
+  document.getElementById('gameContainer').style.display = 'block';
+  rebuildScene();
+  runningGame = true;
+  requestAnimationFrame(loop);
+}
+
+let jVec = { x: 0, y: 0 }, jId = null;
+const jArea = document.getElementById('joyArea'), jKnob = document.getElementById('joyKnob');
+jArea.addEventListener('touchstart', e => { e.preventDefault(); jId = e.changedTouches[0].identifier; setKnob(e.changedTouches[0]); });
+jArea.addEventListener('touchmove', e => { e.preventDefault(); for (let t of e.changedTouches) if (t.identifier === jId) setKnob(t); });
+jArea.addEventListener('touchend', e => {
+  for (let t of e.changedTouches) if (t.identifier === jId) { jId = null; jVec = { x: 0, y: 0 }; jKnob.style.transform = 'translate(-50%, -50%)'; }
+});
+function setKnob(t) {
+  const r = jArea.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  let dx = t.clientX - cx, dy = t.clientY - cy;
+  const maxR = r.width*0.4, d = Math.hypot(dx, dy);
+  if (d > maxR) { dx = dx/d*maxR; dy = dy/d*maxR; }
+  jKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  jVec = { x: dx/maxR, y: dy/maxR };
+}
+
+const lArea = document.getElementById('lookArea');
+let lId = null, lx = 0;
+lArea.addEventListener('touchstart', e => { lId = e.changedTouches[0].identifier; lx = e.changedTouches[0].clientX; });
+lArea.addEventListener('touchmove', e => {
+  for (let t of e.changedTouches) if (t.identifier === lId && !pl.hiding && !paused) {
+    pl.yaw -= (t.clientX - lx) * 0.0065;
+    lx = t.clientX;
+  }
+});
+lArea.addEventListener('touchend', e => { for (let t of e.changedTouches) if (t.identifier === lId) lId = null; });
+
+const bFlash = document.getElementById('btnFlash');
+bFlash.onclick = () => {
+  if (pl.battery <= 0) return;
+  pl.flash = !pl.flash; bFlash.classList.toggle('active', pl.flash);
+  flashLight.intensity = pl.flash ? FLASH_INTENSITY : 0;
+  tone(pl.flash ? 680 : 380, 'square', 0.05, 0.08);
+};
+
+const bRun = document.getElementById('btnRun');
+bRun.addEventListener('touchstart', e => { e.preventDefault(); pl.running = true; bRun.classList.add('active'); });
+bRun.addEventListener('touchend', () => { pl.running = false; bRun.classList.remove('active'); });
+bRun.onclick = () => { pl.running = !pl.running; bRun.classList.toggle('active', pl.running); };
+
+const bHide = document.getElementById('btnHide');
+bHide.onclick = () => {
+  pl.hiding = !pl.hiding;
+  if (pl.hiding) { pl.flash = false; bFlash.classList.remove('active'); flashLight.intensity = 0; }
+  bHide.classList.toggle('active', pl.hiding);
+  document.getElementById('hideCurtain').style.display = pl.hiding ? 'block' : 'none';
+  tone(180, 'triangle', 0.15, 0.1);
+};
+
+const bHand = document.getElementById('btnHand');
+const handCue = document.getElementById('handCue');
+
+function findClosestInteractable() {
+  if (pl.hiding || paused) return null;
+  let best = null, bestD = Infinity;
+  for (let item of interactables) {
+    const d = Math.hypot(pl.x - item.x, pl.z - item.z);
+    if (d <= item.r && d < bestD) { best = item; bestD = d; }
+  }
+  return best;
+}
+
+bHand.onclick = () => {
+  if (!runningGame || paused || pl.hiding) return;
+  const target = findClosestInteractable();
+  if (target) target.action();
+};
+
+let bTimer = null;
+function banner(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(bTimer);
+  bTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+
+function syncHud() {
+  const keysCount = (pl.hasKey1 ? 1 : 0) + (pl.hasKey2 ? 1 : 0);
+  document.getElementById('hudPlace').textContent = pl.floor === 0 ? 'الحديقة الخارجية • POWR' : `قصر POWR • الطابق ${pl.floor}`;
+  document.getElementById('hudMeta').textContent = `الأوراق: ${pl.papersRead} / 3 • المفاتيح: ${keysCount} / 2`;
+}
+
+let rTimer = null, rLeft = 60, rProg = 0, rHold = false;
+function openRescue() {
+  paused = true; rLeft = 60; rProg = 0; rHold = false;
+  const rc = document.getElementById('rescueCanvas');
+  drawCharFace(rc, targetPerson);
+  const rctx = rc.getContext('2d');
+  rctx.strokeStyle = '#ef4444'; rctx.lineWidth = 4;
+  rctx.beginPath(); rctx.moveTo(12, 68); rctx.lineTo(108, 68); rctx.moveTo(30, 102); rctx.lineTo(90, 102); rctx.stroke();
+
+  document.getElementById('rescueModal').style.display = 'flex';
+  const uBtn = document.getElementById('untieAction');
+  uBtn.onpointerdown = () => { rHold = true; };
+  uBtn.onpointerup = () => { rHold = false; };
+  uBtn.onpointerleave = () => { rHold = false; };
+  uBtn.onclick = () => { rProg = Math.min(100, rProg + (rLeft <= 20 ? 15 : 4.5)); tone(rLeft <= 20 ? 540 : 290, 'triangle', 0.06, 0.1); };
+
+  rTimer = setInterval(() => {
+    rLeft -= 0.1;
+    const sec = Math.max(0, Math.ceil(rLeft));
+    const fast = rLeft <= 20;
+    if (rHold) rProg = Math.min(100, rProg + (fast ? 2.5 : 0.65));
+    document.getElementById('rescueClock').textContent = `الوقت: ${sec} ثانية`;
+    document.getElementById('rescuePace').textContent = fast ? 'الوقت 20 ثانية أو أقل: سرعة الفك أسرع بكثير!' : 'الفك بطيء الآن... يتسارع تلقائياً عند 20 ثانية';
+    document.getElementById('rescueBar').style.width = rProg + '%';
+    if (rProg >= 100) {
+      clearInterval(rTimer); document.getElementById('rescueModal').style.display = 'none';
+      endGame(true, `تم فك يدي وقدمي ${targetPerson.name} (${targetPerson.tag}) وإنقاذه من قصر POWR!`);
+    } else if (rLeft <= 0) {
+      clearInterval(rTimer); document.getElementById('rescueModal').style.display = 'none';
+      endGame(false, `انتهت الدقيقة قبل إتمام فك قيود ${targetPerson.name} (${targetPerson.tag}).`);
+    }
+  }, 100);
+}
+
+function showJumpscare() {
+  const box = document.getElementById('jumpscareScreen');
+  const jc = document.getElementById('jumpscareCanvas'), jctx = jc.getContext('2d');
+  jctx.clearRect(0, 0, jc.width, jc.height);
+  jctx.fillStyle = '#140103'; jctx.fillRect(0, 0, jc.width, jc.height);
+  drawScaryMonsterFace(jctx, 145, 145, 92);
+  tone(72, 'sawtooth', 0.42, 0.28);
+  box.style.display = 'flex';
+  setTimeout(() => { box.style.display = 'none'; }, 460);
+}
+
+function blockedByBox(nx, nz, pad = 0.45) {
+  for (let c of colliders) {
+    if (nx + pad > c.minX && nx - pad < c.maxX && nz + pad > c.minZ && nz - pad < c.maxZ) return true;
+  }
+  return false;
+}
+
+const patrolWaypoints = [
+  { x: -8, z: 7.5 }, { x: 8, z: 7.5 }, { x: 0, z: 4.5 },
+  { x: -8, z: -6.5 }, { x: 8, z: -6.5 }, { x: 0, z: -4.5 }
+];
+let wpIdx = 0;
+
+function updateGame() {
+  if (paused) return;
+
+  const closest = findClosestInteractable();
+  if (closest) {
+    bHand.classList.add('interact-ready');
+    handCue.style.display = 'block';
+    handCue.textContent = `✋ ${closest.label}`;
+  } else {
+    bHand.classList.remove('interact-ready');
+    handCue.style.display = 'none';
+  }
+
+  const dMon = Math.hypot(pl.x - mon.x, pl.z - mon.z);
+  const vignette = document.getElementById('redDangerVignette');
+  vignette.style.opacity = (!pl.hiding && dMon < 7.5) ? Math.min(0.95, (7.5 - dMon) / 6.5).toFixed(2) : '0';
+
+  if (monsterBodyMat) {
+    monsterBodyMat.color.setHex(!pl.hiding && dMon < 6.0 ? 0x3b070c : 0x090406);
+  }
+
+  const trapEl = document.getElementById('hudTrapStatus');
+  if (!pl.hiding && dMon < 2.6) {
+    pl.restraintFactor = 0.72; pl.trapTimer = 10;
+    trapEl.textContent = 'الحركة: مقيّدة قليلاً (اهرب!)'; trapEl.style.color = '#facc15';
+  } else if (pl.trapTimer > 0) {
+    pl.trapTimer--; pl.restraintFactor = 0.88;
+    trapEl.textContent = 'الحركة: شبه حرة'; trapEl.style.color = '#a3e635';
+  } else {
+    pl.restraintFactor = 1.0;
+    trapEl.textContent = 'الحركة: حرة'; trapEl.style.color = '#4ade80';
+  }
+
+  if (!pl.hiding) {
+    const moving = Math.hypot(jVec.x, jVec.y) > 0.14;
+    let base = pl.running && pl.stamina > 2 ? 0.145 : 0.088;
+    if (pl.running && moving && pl.stamina > 2) pl.stamina = Math.max(0, pl.stamina - 0.45);
+    else pl.stamina = Math.min(100, pl.stamina + 0.28);
+
+    const spd = base * pl.restraintFactor;
+    if (moving) {
+      const fwd = -jVec.y, str = jVec.x;
+      const sinY = Math.sin(pl.yaw), cosY = Math.cos(pl.yaw);
+      const vx = (-sinY * fwd + cosY * str) * spd;
+      const vz = (-cosY * fwd - sinY * str) * spd;
+      if (!blockedByBox(pl.x + vx, pl.z)) pl.x += vx;
+      if (!blockedByBox(pl.x, pl.z + vz)) pl.z += vz;
+    }
+  }
+
+  if (pl.flash) {
+    pl.battery = Math.max(0, pl.battery - 0.012);
+    if (pl.battery <= 0) { pl.flash = false; bFlash.classList.remove('active'); flashLight.intensity = 0; }
+  } else {
+    pl.battery = Math.min(100, pl.battery + 0.012);
+  }
+  document.getElementById('stamBar').style.width = pl.stamina + '%';
+  document.getElementById('batBar').style.width = pl.battery + '%';
+
+  if (mon.jsCooldown > 0) mon.jsCooldown--;
+  const chasing = !pl.hiding && (dMon < (pl.flash ? 9.5 : 6.5) || pl.running);
+  let tx, tz;
+  if (chasing) {
+    tx = pl.x; tz = pl.z;
+  } else {
+    const pt = patrolWaypoints[wpIdx];
+    tx = pt.x; tz = pt.z;
+    if (Math.hypot(tx - mon.x, tz - mon.z) < 1.25) {
+      wpIdx = (wpIdx + 1) % patrolWaypoints.length;
+    }
+  }
+  const targetAng = Math.atan2(tx - mon.x, tz - mon.z);
+  const mSpd = chasing ? mon.speed * 1.32 : mon.speed;
+  const mx = Math.sin(targetAng) * mSpd, mz = Math.cos(targetAng) * mSpd;
+  if (!blockedByBox(mon.x + mx, mon.z, 0.45)) mon.x += mx;
+  else wpIdx = (wpIdx + 1) % patrolWaypoints.length;
+  if (!blockedByBox(mon.x, mon.z + mz, 0.45)) mon.z += mz;
+  else wpIdx = (wpIdx + 1) % patrolWaypoints.length;
+
+  if (monsterGroup) {
+    monsterGroup.position.set(mon.x, 0, mon.z);
+    monsterGroup.rotation.y = Math.atan2(pl.x - mon.x, pl.z - mon.z);
+    monsterGroup.position.y = Math.abs(Math.sin(Date.now() * 0.01)) * 0.08;
+  }
+  if (rockingChair) {
+    rockingChair.rotation.z = Math.sin(Date.now() * 0.003) * 0.08;
+  }
+  if (paperMesh) paperMesh.rotation.y += 0.025;
+
+  redHorrorLight.intensity = 3.2 + Math.sin(Date.now() * 0.006) * 0.9;
+
+  if (!pl.hiding && dMon < 1.9 && mon.jsCooldown === 0) {
+    mon.jsCooldown = 190; showJumpscare();
+  }
+  if (!pl.hiding && dMon < 0.68) {
+    endGame(false, 'أمسك بك وحش قصر POWR.');
+  }
+
+  camera.position.set(pl.x, pl.hiding ? 0.95 : 1.7, pl.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = pl.yaw;
+
+  flashLight.position.copy(camera.position);
+  const dir = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
+  flashLight.target.position.copy(camera.position).add(dir.multiplyScalar(10));
+  flashLight.target.updateMatrixWorld();
+}
+
+function loop() {
+  if (!runningGame) return;
+  updateGame();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function endGame(won, msg) {
+  runningGame = false; clearInterval(rTimer);
+  document.getElementById('gameContainer').style.display = 'none';
+  const es = document.getElementById('endScreen'); es.style.display = 'flex';
+  const et = document.getElementById('endTitle');
+  et.textContent = won ? `تم إنقاذ ${targetPerson.name} (${targetPerson.tag})!` : 'أمسك بك الوحش!';
+  et.style.color = won ? '#4ade80' : '#f87171';
+  document.getElementById('endMsg').textContent = msg;
+}
+</script>
+</body>
+</html>
